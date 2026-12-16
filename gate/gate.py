@@ -41,7 +41,7 @@ USERS = json.loads(os.environ.get("GATE_USERS") or "{}")
 IDLE_MIN = int(os.environ.get("IDLE_MIN") or 30)
 KEY = Path.home() / ".ssh" / "ds_gate_key"
 TOK = {}                                                       # pod id -> pod token (memory; re-read from the pod after a cold start)
-BOOTED, LOCK, USER_LOCK = set(), threading.Lock(), {}
+BOOTED, LOCK, USER_LOCK = {}, threading.Lock(), {}
 PUB = ""
 
 
@@ -134,8 +134,8 @@ def boot(p, gate_url):
     """agent.py, a fresh token and gate.json onto the pod, then the agent started; once per pod per gate instance"""
     import io, tarfile
     with LOCK:
-        if p["id"] in BOOTED: return
-        BOOTED.add(p["id"])
+        if time.time() - BOOTED.get(p["id"], 0) < 90: return                  # one boot at a time; tried again after 90 s without a healthy agent
+        BOOTED[p["id"]] = time.time()
     tok = secrets.token_hex(16)
     b = io.BytesIO()
     with tarfile.open(fileobj=b, mode="w") as t:
@@ -143,13 +143,13 @@ def boot(p, gate_url):
                            ("gate.json", json.dumps({"url": gate_url, "token": tok, "idle_min": IDLE_MIN}).encode())):
             i = tarfile.TarInfo(name); i.size = len(data); i.mode = 0o600; t.addfile(i, io.BytesIO(data))
     try:
-        ssh(p, "mkdir -p /root/dd/log && tar xf - -C /root/dd && chmod 600 /root/dd/token /root/dd/gate.json && "
-               "(pkill -f 'python3 /root/dd/[a]gent.py'; true) && setsid nohup python3 /root/dd/agent.py > /root/dd/log/agent.log 2>&1 < /dev/null &",
-            b.getvalue(), 60)
+        ssh(p, "mkdir -p /root/dd/log && tar xf - -C /root/dd && chmod 600 /root/dd/token /root/dd/gate.json", b.getvalue(), 60)
+        # the start is its own call: a trailing & would put the whole && chain in the background, and tar would read nothing
+        ssh(p, "pkill -f '^python3 /root/dd/agent.py'; setsid nohup python3 /root/dd/agent.py > /root/dd/log/agent.log 2>&1 < /dev/null & sleep 1; echo started", None, 30)
         TOK[p["id"]] = tok
         log("-", p["name"], p["id"], "agent booted")
     except (RuntimeError, subprocess.TimeoutExpired, OSError) as e:
-        BOOTED.discard(p["id"]); log("-", p["name"], p["id"], "agent boot failed:", type(e).__name__)
+        BOOTED.pop(p["id"], None); log("-", p["name"], p["id"], "agent boot failed:", type(e).__name__)
 
 
 def status(user, gate_url):
@@ -164,7 +164,7 @@ def status(user, gate_url):
     if healthy(addr):
         s["token"] = pod_token(p)
         if s["token"]: s["state"] = "ready"
-        elif 22 in pp: BOOTED.discard(p["id"]); boot(p, gate_url)       # an agent without a token we can read: start it again
+        elif 22 in pp: BOOTED.pop(p["id"], None); boot(p, gate_url)       # an agent without a token we can read: start it again
     elif 22 in pp:
         boot(p, gate_url)
         if p["id"] in TOK:
@@ -227,7 +227,7 @@ class H(BaseHTTPRequestHandler):
             who = next((x["name"] for x in USERS.values() if x["pod"] == p["name"]), p["name"]) + " (idle)"
         else: return self.send(401, {"error": "unauthorized"})
         if p:
-            terminate(p["id"]); TOK.pop(p["id"], None); BOOTED.discard(p["id"])
+            terminate(p["id"]); TOK.pop(p["id"], None); BOOTED.pop(p["id"], None)
             up = (p.get("runtime") or {}).get("uptimeInSeconds") or 0
             log(who, p["id"], "stop", f"up {up} s", f"cost ${p['costPerHr'] * up / 3600:.2f}")
         self.send(200, {"stopped": True})
