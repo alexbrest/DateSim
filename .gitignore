@@ -1,0 +1,7 @@
+.env
+data/
+__pycache__/
+*.pyc
+*.bak*
+gate/users.local.json
+gate/url.txt

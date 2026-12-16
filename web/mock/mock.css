@@ -1,0 +1,193 @@
+/* Mock of the new Director UI. Same theme as flow.css (loaded first); only the elements and their places change. */
+main{padding:4px 56px 22px}
+.head{min-height:0;padding:8px 0 10px;align-items:center}
+#title{font-size:34px}
+.chips{display:flex;gap:8px;align-items:center}
+.chip{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:1px solid var(--hair2);color:var(--soft);font-size:13px;white-space:nowrap}
+.chip b{font-weight:500;color:var(--text)}
+.chip img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+
+/* the filmstrip: the chain of stops (or her outfits), one card each */
+.strip{display:flex;align-items:flex-start;gap:0;padding:10px 0 14px;overflow-x:auto}
+.strip .play{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--hair2);display:grid;place-items:center;color:var(--soft);margin:14px 18px 0 0}
+.strip .play:hover{border-color:var(--acc);color:var(--acc)}
+.card{flex:none;width:200px;position:relative}
+.card .pic{aspect-ratio:1216/512;border-radius:10px;background:#1a1a1c center/cover;border:1px solid var(--hair);position:relative;transition:border-color .15s,transform .15s var(--ease)}
+.card:hover .pic{border-color:var(--hair2)}
+.card.on .pic{border:1px solid var(--acc);box-shadow:0 0 0 3px rgba(220,189,142,.16)}
+.card .pic .n{position:absolute;left:8px;top:6px;font:italic 400 13px/1 var(--serif);color:rgba(255,255,255,.7)}
+.card .pic .secs{position:absolute;right:8px;bottom:6px;font-size:11px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:2px 6px;border-radius:999px}
+.card .pic .st{position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.card .pic .st.none{background:transparent;border:1px solid rgba(255,255,255,.45)}
+.card .pic .st.old{background:#e0b25a}
+.card .pic .st.busy{background:var(--acc);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+.card .name{margin:7px 2px 0;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.on .name{color:var(--text)}
+.card .sub{margin:1px 2px 0;font-size:11.5px;color:var(--dim)}
+.link{flex:none;width:26px;height:1px;background:var(--hair2);margin-top:40px}
+.card.add .pic{border:1px dashed var(--hair2);display:grid;place-items:center;color:var(--dim);font-size:13px;background:none}
+.card.add:hover .pic{color:var(--text);border-color:rgba(255,255,255,.3)}
+.card.end .pic{background:#141416;display:grid;place-items:center;color:var(--dim);font:italic 400 15px var(--serif)}
+
+/* the stage and what is above and below it */
+.stagewrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.above{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
+.seg{display:flex;border:1px solid var(--hair2);border-radius:999px;padding:3px}
+.seg button{padding:6px 14px;border-radius:999px;color:var(--dim);font-size:13px;font-weight:500}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--text)}
+.layers{display:flex;gap:18px;align-items:center}
+.layer{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:13.5px;font-weight:500;padding:4px 0;border-bottom:1px solid transparent}
+.layer i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.layer.done i{background:var(--ok)}
+.layer.on{color:var(--text);border-color:var(--acc)}
+.layer.later{color:var(--faint)}
+.stage{flex:1;min-height:0;display:grid;place-items:center}
+.stage .frame{height:100%;max-height:100%;aspect-ratio:1216/512;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.stage .frame img,.stage .frame video{width:100%;height:100%;object-fit:cover;display:block}
+.scrub{display:flex;align-items:center;gap:14px;padding:12px 0 0;color:var(--dim);font-size:12.5px}
+.scrub input[type=range]{flex:1;accent-color:var(--acc);height:2px}
+.takesrow{display:flex;align-items:center;gap:14px;padding:12px 0 0}
+.takesrow .cap{font-size:12.5px;color:var(--dim);width:150px}
+.takesrow .cap b{color:var(--text);font-weight:500}
+.takesrow .cap .chosen{color:var(--acc)}
+.takes{display:flex;gap:6px;flex:1}
+.take{width:86px;aspect-ratio:1216/512;position:relative;border-radius:6px;background:#222 center/cover;border:1px solid transparent;opacity:.7}
+.take.view{opacity:1;border-color:var(--text)}
+.take.pick::after{content:"";position:absolute}
+.take.pick{box-shadow:0 0 0 2px var(--acc)}
+.takesrow .acts{display:flex;gap:8px;align-items:center}
+
+/* the prompt box: one rounded box, the controls in one row */
+.box{flex:none;margin:14px auto 0;width:min(100%,1080px);background:var(--surface);border:1px solid var(--hair);border-radius:18px;padding:14px 18px 12px;display:grid;grid-template-columns:auto 1fr;gap:14px 18px}
+.box .from{width:112px;display:flex;flex-direction:column;gap:5px;color:var(--dim);font-size:11px}
+.box .from .pic{aspect-ratio:1216/512;border-radius:7px;background:#222 center/cover;border:1px solid var(--hair)}
+.box textarea{grid-column:2;width:100%;min-height:54px;resize:none;background:none;border:0;outline:0;font-size:15px;line-height:1.45;color:var(--text)}
+.box textarea::placeholder{color:var(--dim)}
+.box .row{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.box .row .sp{flex:1}
+.pills{display:flex;gap:4px;border:1px solid var(--hair2);border-radius:999px;padding:3px}
+.pills button{padding:4px 10px;border-radius:999px;color:var(--dim);font-size:12.5px}
+.pills button.on{background:rgba(255,255,255,.1);color:var(--text)}
+.box .lab{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);grid-column:2;margin-bottom:-6px}
+
+/* girl screen: the sheet with a side column */
+.girl{flex:1;min-height:0;display:grid;grid-template-columns:1fr 300px;gap:28px}
+.side{display:flex;flex-direction:column;gap:14px;overflow:auto;padding-right:4px}
+.side h3{font:400 17px var(--serif);margin:6px 0 2px;color:var(--soft)}
+.side .f{display:flex;flex-direction:column;gap:4px}
+.side label{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.side input,.side textarea{background:var(--surface);border:1px solid var(--hair);border-radius:9px;padding:8px 10px;color:var(--text);font-size:13.5px}
+.side .voice{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;border:1px solid var(--hair);color:var(--soft);font-size:13px}
+.side .voice.on{border-color:var(--acc);color:var(--text)}
+
+/* the frame ruler: ticks per frame, the chosen frame as a gold needle */
+.ruler{display:flex;align-items:center;gap:10px;padding:12px 0 0;color:var(--dim);font-size:12.5px}
+.ruler .fb{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--soft);border:1px solid var(--hair2);font-size:12px}
+.ruler .fb:hover{border-color:var(--acc);color:var(--acc)}
+.ruler .track{flex:1;height:26px;position:relative;cursor:pointer}
+.ruler .ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--hair2) 0 1px,transparent 1px calc(100%/240)),repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 1px,transparent 1px calc(100%/24));background-size:100% 8px,100% 14px;background-repeat:no-repeat;background-position:0 9px,0 6px}
+.ruler .needle{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.ruler .needle::after{content:attr(data-f);position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--acc);white-space:nowrap}
+.ruler .t{width:150px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+
+/* sheets are 2:1, clips 2.4:1 */
+.strip.sheets .card .pic,.box .from .pic.sheet{aspect-ratio:2/1}
+/* takes: a column beside the stage that scrolls down, never sideways; each take has its own hide button */
+.stagegrid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 196px;gap:16px}
+.tcol{display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding-right:4px}
+.tcol .cap{font-size:12px;color:var(--dim);padding:2px 2px 4px}
+.tk{position:relative;aspect-ratio:1216/512;border-radius:7px;background:#222 center/cover;border:1px solid transparent;opacity:.75;flex:none;cursor:pointer}
+.tk:hover{opacity:1}
+.tk.view{opacity:1;border-color:var(--text)}
+.tk.pick{box-shadow:0 0 0 2px var(--acc)}
+.tk .no{position:absolute;left:6px;top:4px;font-size:10.5px;color:rgba(255,255,255,.75)}
+.tk .x{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;display:none;place-items:center}
+.tk:hover .x{display:grid}
+.tk .ck{position:absolute;right:6px;bottom:4px;font-size:11px;color:var(--acc)}
+/* the date: layers of a stop, and under them the state pills */
+.layerbar{display:flex;flex-direction:column;gap:8px;padding:0 0 10px}
+.layerbar .row1{display:flex;align-items:center;justify-content:space-between}
+.states{display:flex;gap:6px;align-items:center}
+.states .pill{display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;border:1px solid var(--hair2);color:var(--dim);font-size:12.5px}
+.states .pill i{width:6px;height:6px;border-radius:50%;background:var(--faint)}
+.states .pill.done i{background:var(--ok)}
+.states .pill.on{color:var(--text);border-color:var(--acc)}
+.states .sep{width:1px;height:16px;background:var(--hair2);margin:0 6px}
+.card .sub .ok{color:var(--ok)}
+/* the prompt in three parts: the look (fixed, per location), the action (his), the end framing (fixed unless an end frame is set) */
+.box3{flex:none;margin:14px auto 0;width:min(100%,1080px);background:var(--surface);border:1px solid var(--hair);border-radius:18px;padding:6px 18px 12px;display:flex;flex-direction:column}
+.part{display:grid;grid-template-columns:118px 1fr auto;gap:0 16px;align-items:start;padding:10px 0;border-bottom:1px solid var(--hair)}
+.part:last-of-type{border-bottom:0}
+.part .k{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);padding-top:4px}
+.part .k small{display:block;letter-spacing:0;text-transform:none;color:var(--faint);font-size:11px;margin-top:2px}
+.part .v{font-size:13.5px;color:var(--soft);line-height:1.45}
+.part.fixed .v{color:var(--dim)}
+.part textarea{width:100%;min-height:50px;resize:none;background:none;border:0;outline:0;font-size:15px;line-height:1.45;color:var(--text)}
+.part .t{display:flex;gap:4px;align-items:center}
+.part.off .v{color:var(--faint);text-decoration:line-through}
+.box3 .row{display:flex;align-items:center;gap:8px;padding-top:10px}
+.box3 .row .sp{flex:1}
+.from2{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:12px}
+.from2 .pic{width:80px;aspect-ratio:1216/512;border-radius:6px;background:#222 center/cover;border:1px solid var(--hair)}
+/* the stage shows the whole picture or clip: it scales to the width or the height, whichever is the limit, never cropped */
+.stage{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage .frame{height:auto;max-height:100%;max-width:100%;aspect-ratio:auto;display:inline-flex;background:none}
+.stage .frame img,.stage .frame video{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
+/* the look and the end frame fold to one line; click to open */
+.part.fold{grid-template-columns:118px 1fr auto;padding:7px 0;cursor:pointer}
+.part.fold .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--faint)}
+.part.fold .k{padding-top:1px}
+.part.fold .k small{display:none}
+.part.fold .t{color:var(--faint);font-size:12px}
+.part.fold:hover .v,.part.fold:hover .t{color:var(--dim)}
+/* the prompt as three tabs: the look, the action, the end frame; the action is open by default */
+.ptabs{display:flex;gap:2px;padding:4px 0 0}
+.ptabs button{padding:6px 12px;border-radius:999px;font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.ptabs button.on{color:var(--text);background:rgba(255,255,255,.08)}
+.ptabs button small{color:var(--faint);font-size:11px}
+.pbody{padding:6px 4px 2px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start}
+.pbody textarea{width:100%;min-height:50px;resize:none;background:none;border:0;outline:0;font-size:15px;line-height:1.45;color:var(--text)}
+.pbody .t{display:flex;gap:4px}
+/* no width cap: the page uses the whole screen, so a 4K screen shows the clip big; the prompt box grows with it */
+main{max-width:none}
+.box3{width:min(100%,1600px)}
+@media (min-width:2200px){
+ main{padding:6px 80px 30px}
+ .card{width:280px}
+ .stagegrid{grid-template-columns:1fr 280px}
+ .tk .no{font-size:12px}
+}
+/* the picture fills the stage and scales up past its native size, kept whole by object-fit */
+.stage .frame{width:100%;height:100%;max-width:none;max-height:none;display:block}
+.stage .frame img,.stage .frame video{width:100%;height:100%;object-fit:contain;border-radius:0}
+/* spacing pass: the stage column is exactly as wide as the clip, the takes take the rest as a grid; tighter rows */
+main{padding:0 40px 18px}
+.head{padding:4px 0 6px}
+#title{font-size:32px}
+.strip{padding:6px 0 10px}
+.card{width:176px}
+.card .name{margin-top:5px}
+.stagegrid{grid-template-columns:auto 1fr;gap:20px;align-items:stretch}
+.stagewrap{width:var(--sw,100%);min-width:0}
+.above{padding:0 0 8px}
+.stage{flex:1;min-height:0}
+.ruler{padding:8px 0 0}
+.takesrow{padding:8px 0 0}
+.takesrow .cap{width:auto}
+.tcol{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;overflow-y:auto;padding-top:38px}
+.tcol .cap{grid-column:1/-1;padding:0 2px 2px}
+.tk{opacity:.8}
+.box3{margin:10px 0 0;width:100%}
+@media (min-width:2200px){.card{width:280px}.stagegrid{grid-template-columns:auto 1fr}.tcol{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}}
+/* compact prompt box: tabs down the left, the words in the middle, the controls in one column on the right */
+.box3{padding:10px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:0 16px;align-items:stretch}
+.box3 .ptabs{flex-direction:column;gap:2px;padding:0;justify-content:center;border-right:1px solid var(--hair);padding-right:12px}
+.box3 .ptabs button{padding:4px 10px;justify-content:flex-start}
+.box3 .ptabs button small{display:none}
+.box3 .pbody{padding:0;grid-template-columns:1fr;align-content:center}
+.box3 .pbody textarea{min-height:0;height:48px}
+.box3 .pbody .t{display:none}
+.box3 .row{padding:0;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:6px}
+.box3 .row .from2,.box3 .row .sp{display:none}
+.box3 .row .ctl{display:flex;gap:6px;align-items:center}

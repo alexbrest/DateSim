@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Date Director</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">Date <b>Director</b></div>
+  <button class="pill menu" id="dateBtn" data-pop="datePop"><span id="dateName">No date</span><i class="caret"></i></button>
+  <nav id="stages"></nav>
+  <div class="grow"></div>
+  <button class="pill" id="queueBtn" data-pop="queuePop"><i class="spin"></i><span id="queueTxt">Idle</span></button>
+  <button class="pill" id="cardBtn" data-pop="cardPop"><i class="dot"></i><span id="cardTxt">Card</span></button>
+</header>
+<div class="pop" id="datePop"></div>
+<div class="pop right" id="queuePop"></div>
+<div class="pop right" id="cardPop"></div>
+<main>
+  <section id="board"></section>
+  <aside id="inspector" hidden></aside>
+</main>
+<div id="viewer" hidden></div>
+<div id="toast"></div>
+<input type="file" id="filePick" hidden>
+<script src="app.js"></script>
+</body>
+</html>

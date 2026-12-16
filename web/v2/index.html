@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Date Director</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/v2/v2.css">
+</head>
+<body>
+<header class="top">
+  <div class="left"><div class="mark">Date <i>Director</i></div><nav id="secs"></nav></div>
+  <div class="right"><button id="card" class="ghost"></button></div>
+</header>
+<main>
+  <div class="head"><div class="titles"><div id="over"></div><button id="title"></button></div><div id="chips"></div></div>
+  <div id="strip" class="strip"></div>
+  <div id="body"></div>
+</main>
+<div id="pop" hidden></div>
+<div id="sheet" hidden><div class="paper"><h3>The full prompt sent to the card</h3><pre></pre><button class="soft" data-closesheet>Close</button></div></div>
+<div id="zoom" hidden><img alt=""><video loop controls></video><div class="zinfo"></div><button class="zclose" title="Back (Esc)" aria-label="Back">&times;</button></div>
+<div id="pd" hidden><video muted playsinline></video><img alt="" hidden><div class="pdbar"></div></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script src="/v2/v2.js"></script>
+</body>
+</html>

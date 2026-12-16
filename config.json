@@ -1,0 +1,32 @@
+{
+ "port": 8820,
+ "data_dir": "data",
+ "card": "mock",
+ "voice": "Savannah_en-American_F_1",
+ "cards": {
+  "mock": {"type": "mock", "label": "Stand-in (no card, placeholder pictures)"},
+  "gate": {
+   "type": "gate", "label": "My card (RTX PRO 6000 through the gate)",
+   "engines": {
+    "image": {"kind": "image", "label": "H3 Image", "size": "3040x1280", "vae": "minimax", "port": 8767, "start": "serve_image.sh"},
+    "pih3": {"kind": "video", "label": "pi-H3, 4 steps (fast)", "port": 8765, "start": "serve_pih3.sh 4"},
+    "h3": {"kind": "video", "label": "Base H3, 20 steps (slow)", "port": 8766, "start": "serve_h3.sh",
+           "params": {"steps": 20, "cfg": 1.0, "sampler": "euler", "shift": "12/3"}},
+    "voice": {"kind": "voice", "label": "ZONOS", "port": 1919, "start": "serve_zonos.sh"}
+   }
+  },
+  "tela": {
+   "type": "tela", "label": "ds-rnd-tela-scene (RTX PRO 6000)", "addr_file": "rnd/tela/ssh_addr.txt",
+   "tela": "/workspace/tela/inst/v6/bin/tela", "models": "/workspace/tela/models",
+   "engines": {
+    "image": {"kind": "image", "label": "H3 Image", "size": "3040x1280", "vae": "minimax", "port": 8767, "start": "serve_image.sh"},
+    "pih3": {"kind": "video", "label": "pi-H3, 4 steps (fast)", "port": 8765, "start": "serve_pih3.sh 4"},
+    "h3": {"kind": "video", "label": "Base H3, 20 steps (slow)", "port": 8766, "start": "serve_h3.sh",
+           "params": {"steps": 20, "cfg": 1.0, "sampler": "euler", "shift": "12/3"}},
+    "voice": {"kind": "voice", "label": "ZONOS", "port": 1919, "start": "serve_zonos.sh"}
+   }
+  }
+ },
+ "engine_defaults": {"image": "image", "voice": "voice", "video": "pih3", "talk": "pih3",
+                     "walk": "pih3", "intro": "pih3", "win": "pih3", "goodbye": "pih3", "loss": "pih3"}
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>H3 test round</title>
+<style>
+body{margin:0;padding:24px 32px;background:#0c0c0d;color:#f3f0ea;font:15px/1.4 Inter,system-ui,sans-serif}
+h1{font:400 28px "Instrument Serif",Georgia,serif;margin:0 0 4px}h2{font:400 20px "Instrument Serif",Georgia,serif;margin:28px 0 6px;color:#dcbd8e}
+p{color:#c9c5bd;margin:0 0 10px;max-width:980px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px}
+.c{background:#151516;border-radius:8px;padding:8px}.c video{width:100%;aspect-ratio:1216/512;background:#000;border-radius:5px}
+.c b{display:block;margin:6px 0 2px}.c span{color:#86827b;font-size:13px}.ok{color:#8fcfa5}.bad{color:#e58a7c}
+.bar{position:sticky;top:0;background:#0c0c0dcc;padding:8px 0;backdrop-filter:blur(6px)}button{background:#1c1c1e;color:#f3f0ea;border:1px solid #333;border-radius:999px;padding:6px 14px;margin-right:6px;cursor:pointer}
+</style></head><body>
+<div class="bar"><button onclick="all('play')">Play all</button><button onclick="all('pause')">Pause all</button><button onclick="all('restart')">From the start</button></div>
+<h1>H3 test round, 2026-12-15</h1>
+<p>All clips loop. Hover a clip for its sound (none has any). Likeness = ArcFace cosine of her face against the pinned still, mean over every 6th frame; 1.0 is the still itself, our live date clips score 0.78-0.84.</p>
+
+<h2>1. Walk clip: time ranges (today) vs "At 00:02.000" beats</h2>
+<p>Same seed, same start frame (the bar), pi-H3 4 steps, 7 s. A is today's wording with "0 to 2 seconds: ...", B the same with event timestamps. C is void: I wrote her seated while the pinned frame has her at the bar, so H3 put a hard cut at 2 s. That contradiction is itself a known failure.</p>
+<div class="row">
+<div class="c"><video src="t1A_ranges.mp4" muted loop playsinline></video><b>A · ranges, three beats</b><span>"0 to 2 seconds: ... 2 to 4 seconds: ... 4 to 7 seconds: ..."</span></div>
+<div class="c"><video src="t1B_at.mp4" muted loop playsinline></video><b>B · "At 00:02.000" beats</b><span>same words, each beat as an event timestamp</span></div>
+<div class="c"><video src="t1C_onebeat.mp4" muted loop playsinline></video><b>C · one beat (void)</b><span>prompt contradicted the start frame: hard cut at 2 s</span></div>
+</div>
+
+<h2>2. Best engine: steps and shift</h2>
+<p>Base H3, prompt B, same seed. Today's Best server runs shift 6/3; the base model is documented at 12/3 (shift 6 is the Turbo LoRA's). 8 steps at either shift is expected to smear.</p>
+<div class="row" id="t2">
+<div class="c"><video src="t2a_8st_sh6.mp4" muted loop playsinline></video><b>8 steps, shift 6/3</b><span class="bad">today's Best server · DiT 20 s · smeared, ghosting mid-clip</span></div>
+<div class="c"><video src="t2b_8st_sh12.mp4" muted loop playsinline></video><b>8 steps, shift 12/3</b><span>DiT 20 s · soft in the walk, clean once seated</span></div>
+<div class="c"><video src="t2c_20st_sh12.mp4" muted loop playsinline></video><b>20 steps, shift 12/3</b><span class="ok">DiT 48 s · clean</span></div>
+<div class="c"><video src="t2d_25st_sh6.mp4" muted loop playsinline></video><b>25 steps, shift 6/3</b><span>DiT 81 s · clean, 1.7x the time of 20 at 12/3</span></div>
+</div>
+
+<h2>3. Her state clip: NVFP4 + FP4 attention (today) vs int8</h2>
+<p>Clair, rooftop entrance, warm to flirty, pi-H3 4 steps, her still pinned on frame 0. Two seeds each.</p>
+<div class="row">
+<div class="c"><video src="t3_nvfp4_s1.mp4" muted loop playsinline></video><b>NVFP4 · seed 1</b><span>likeness 0.71 (min 0.66)</span></div>
+<div class="c"><video src="t3_int8_s1.mp4" muted loop playsinline></video><b>int8 · seed 1</b><span>likeness 0.70 (min 0.63)</span></div>
+<div class="c"><video src="t3_nvfp4_s2.mp4" muted loop playsinline></video><b>NVFP4 · seed 2</b><span class="bad">likeness 0.55 (min 0.46): she drifts</span></div>
+<div class="c"><video src="t3_int8_s2.mp4" muted loop playsinline></video><b>int8 · seed 2</b><span class="ok">likeness 0.72 (min 0.68)</span></div>
+</div>
+
+<h2>4. Second pass over the state clip (1.5x, base H3, 20 steps)</h2>
+<p>The NVFP4 seed 1 clip above, re-rendered through the base model as a canvas at low denoise. The web's best-rated quality step for faces; here it lowers likeness.</p>
+<div class="row">
+<div class="c"><video src="t3_nvfp4_s1.mp4" muted loop playsinline></video><b>source · 1216x512</b><span>likeness 0.71</span></div>
+<div class="c"><video src="t4_refine25.mp4" muted loop playsinline></video><b>denoise 0.25 · 1824x768</b><span class="bad">likeness 0.65</span></div>
+<div class="c"><video src="t4_refine35.mp4" muted loop playsinline></video><b>denoise 0.35 · 1824x768</b><span class="bad">likeness 0.63</span></div>
+</div>
+<script>
+const V=[...document.querySelectorAll('video')];
+function all(k){V.forEach(v=>{if(k==='restart'){v.currentTime=0;v.play()}else v[k]()})}
+V.forEach(v=>{v.addEventListener('click',()=>v.paused?v.play():v.pause());v.play().catch(()=>{})});
+</script></body></html>
