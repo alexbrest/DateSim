@@ -3,7 +3,7 @@ user: start, stop and status. On a pod it starts the agent (agent.py) over ssh; 
 Design in SPEC.md. Nothing secret is printed or logged.
 
   env: RUNPOD_GRAPH_API, RUNPOD_SSH_KEY (private key text), GATE_USERS (JSON {"<token>": {"name", "pod"}}), IDLE_MIN (30),
-       PORT (8080), GATE_URL (optional; else taken from the request's Host), GATE_ENV_FILE (a .env-style file with the keys
+       PORT (8080), GCP_PROJECT (on Cloud Run: the three secrets are read from Secret Manager when not in the env), GATE_URL (optional; else taken from the request's Host), GATE_ENV_FILE (a .env-style file with the keys
        above, for a local test)
   python gate.py
 """
@@ -19,6 +19,24 @@ if os.environ.get("GATE_ENV_FILE"):
 
 DC_VOLUME, IMAGE = "tela", "runpod/pytorch:2.8.0-py3.11-cuda12.8.1-cudnn-devel-ubuntu22.04"
 GPU, MAX_COST, AGENT_PORT = "NVIDIA RTX PRO 6000 Blackwell Server Edition", 3.20, 8800
+
+
+def secret(name):
+    """the latest version of a Secret Manager secret, as the service's own account (never printed)"""
+    import base64
+    md = urllib.request.Request("http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token",
+                                headers={"Metadata-Flavor": "Google"})
+    t = json.loads(urllib.request.urlopen(md, timeout=5).read())["access_token"]
+    r = urllib.request.Request(f"https://secretmanager.googleapis.com/v1/projects/{os.environ['GCP_PROJECT']}/secrets/{name}/versions/latest:access",
+                               headers={"Authorization": f"Bearer {t}"})
+    return base64.b64decode(json.loads(urllib.request.urlopen(r, timeout=10).read())["payload"]["data"]).decode("utf-8")
+
+
+if os.environ.get("GCP_PROJECT"):                           # Cloud Run: the secrets straight from Secret Manager (unless set as env)
+    for env, name in (("RUNPOD_GRAPH_API", "ds-runpod-key"), ("RUNPOD_SSH_KEY", "ds-ssh-key"), ("GATE_USERS", "ds-gate-users")):
+        if not os.environ.get(env):
+            try: os.environ[env] = secret(name).strip()
+            except Exception as e: print(f"secret {name}: not read ({type(e).__name__})", flush=True)
 USERS = json.loads(os.environ.get("GATE_USERS") or "{}")
 IDLE_MIN = int(os.environ.get("IDLE_MIN") or 30)
 KEY = Path.home() / ".ssh" / "ds_gate_key"
