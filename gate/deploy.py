@@ -7,7 +7,8 @@ What it does:
   1. secret ds-runpod-key from the line RUNPOD_GRAPH_API= of game\\.env
   2. secret ds-gate-users from director\\gate\\users.local.json (made with "alex" and "friend" and fresh tokens if missing)
   3. the service account ds-guest-relay may read ds-runpod-key, ds-gate-users and ds-ssh-key
-  4. `gcloud run deploy datingsim-gate --source director\\gate` (built by Cloud Build), the secrets as env
+  4. `gcloud beta run deploy datingsim-gate --source director\\gate` (built by Cloud Build), the secrets as env
+     (this PC's gcloud 354 has --set-secrets only in beta)
 No secret value is printed. Prints the service's address at the end and writes it to director\\gate\\url.txt.
 """
 import json, secrets, subprocess, sys
@@ -67,7 +68,7 @@ def setup():
 
 
 def code():
-    r = subprocess.run([GCLOUD, "run", "deploy", SERVICE, "--source", str(HERE), "--project", PROJECT, "--region", REGION, "--quiet",
+    r = subprocess.run([GCLOUD, "beta", "run", "deploy", SERVICE, "--source", str(HERE), "--project", PROJECT, "--region", REGION, "--quiet",
                         "--service-account", SA, "--allow-unauthenticated", "--min-instances", "0", "--max-instances", "1",
                         "--cpu", "1", "--memory", "512Mi", "--timeout", "300",
                         "--set-secrets", "RUNPOD_GRAPH_API=ds-runpod-key:latest,RUNPOD_SSH_KEY=ds-ssh-key:latest,GATE_USERS=ds-gate-users:latest"])
