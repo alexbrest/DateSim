@@ -53,12 +53,13 @@ class H(BaseHTTPRequestHandler):
         a = self.headers.get("Authorization", "")
         if not hmac.compare_digest(a[7:].strip() if a.startswith("Bearer ") else "", TOKEN):
             return self.send(401, {"error": "unauthorized"})
-        with LK: BUSY[0] += 1; LAST[0] = time.time()
+        probe = self.command == "GET" and (path.endswith("/health") or path.rstrip("/").count("/") == 2)   # the Director's status checks are no work
+        with LK: BUSY[0] += 1; LAST[0] = LAST[0] if probe else time.time()
         try: self.work(path, q, body)
         except Exception as e:
             log("error", path, type(e).__name__, str(e)[:200]); self.send(500, str(e)[:300], "text/plain")
         finally:
-            with LK: BUSY[0] -= 1; LAST[0] = time.time()
+            with LK: BUSY[0] -= 1; LAST[0] = LAST[0] if probe else time.time()
 
     do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = route
 
