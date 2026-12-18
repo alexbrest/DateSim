@@ -79,6 +79,10 @@ def me():
                "runtime { uptimeInSeconds ports { ip isIpPublic privatePort publicPort } } } } }")["myself"]
 
 
+def pods():
+    return me()["pods"]
+
+
 def pod_by(name=None, pid=None):
     return next((p for p in me()["pods"] if p["name"] == name or p["id"] == pid), None)
 
@@ -140,7 +144,7 @@ def boot(p, gate_url):
     b = io.BytesIO()
     with tarfile.open(fileobj=b, mode="w") as t:
         for name, data in (("agent.py", (HERE / "agent.py").read_bytes()), ("token", tok.encode()),
-                           ("gate.json", json.dumps({"url": gate_url, "token": tok, "idle_min": IDLE_MIN}).encode())):
+                           ("gate.json", json.dumps({"url": gate_url, "token": tok, "idle_min": IDLE_MIN, "pod": p["id"]}).encode())):
             i = tarfile.TarInfo(name); i.size = len(data); i.mode = 0o600; t.addfile(i, io.BytesIO(data))
     try:
         ssh(p, "mkdir -p /root/dd/log && tar xf - -C /root/dd && chmod 600 /root/dd/token /root/dd/gate.json", b.getvalue(), 60)
@@ -206,8 +210,25 @@ class H(BaseHTTPRequestHandler):
         try:
             if self.path == "/card/start": return self.start()
             if self.path == "/card/stop": return self.stop()
+            if self.path == "/tick": return self.tick()
             self.send(404, {"error": "no such route"})
         except Exception as e: self.send(502, {"error": str(e)[:300]})
+
+    def tick(self):
+        """stop every user pod whose agent reports idle longer than IDLE_MIN (plus 5 min of grace): the safety net when the agent's own
+        stop request does not get through. Called by Cloud Scheduler every 10 minutes; needs no token, it can only stop idle pods."""
+        out = []
+        for q in pods():
+            if not any(x["pod"] == q["name"] for x in USERS.values()) or q["desiredStatus"] != "RUNNING": continue
+            pp = ports(q)
+            if AGENT_PORT not in pp: continue
+            try:
+                h = json.loads(urllib.request.urlopen("http://%s:%s/health" % pp[AGENT_PORT], timeout=5).read())
+                if h.get("idle_s", 0) > (IDLE_MIN + 5) * 60:
+                    terminate(q["id"]); TOK.pop(q["id"], None); BOOTED.pop(q["id"], None); out.append(q["name"])
+                    log("tick", q["name"], q["id"], "stop (idle %d s)" % h["idle_s"])
+            except Exception as e: log("tick", q["name"], q["id"], "no health:", type(e).__name__)
+        self.send(200, {"stopped": out})
 
     def start(self):
         u = self.user()
@@ -220,12 +241,11 @@ class H(BaseHTTPRequestHandler):
     def stop(self):
         u, pid = self.user(), self.headers.get("X-Pod")
         if u: p = pod_by(name=u["pod"]); who = u["name"]
-        elif pid:
-            p = pod_by(pid=pid)
-            t = pod_token(p) if p else None
-            if not (t and hmac.compare_digest(t, self.bearer())): return self.send(401, {"error": "unauthorized"})
+        else:                                              # a pod token: the pod named by X-Pod, else any user's pod whose token matches
+            cands = [q for q in [pod_by(pid=pid)] if q] if pid else [q for q in pods() if any(x["pod"] == q["name"] for x in USERS.values())]
+            p = next((q for q in cands if (pod_token(q) or "") and hmac.compare_digest(pod_token(q), self.bearer())), None)
+            if not p: log("-", pid or "?", "-", "stop refused: no pod with that token"); return self.send(401, {"error": "unauthorized"})
             who = next((x["name"] for x in USERS.values() if x["pod"] == p["name"]), p["name"]) + " (idle)"
-        else: return self.send(401, {"error": "unauthorized"})
         if p:
             terminate(p["id"]); TOK.pop(p["id"], None); BOOTED.pop(p["id"], None)
             up = (p.get("runtime") or {}).get("uptimeInSeconds") or 0

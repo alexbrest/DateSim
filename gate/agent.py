@@ -140,7 +140,7 @@ def idle():
         log("idle", int(time.time() - LAST[0]), "s: asking the gate to stop the pod")
         try:
             req = urllib.request.Request(GATE["url"].rstrip("/") + "/card/stop", data=b"{}", method="POST",
-                                         headers={"Authorization": "Bearer " + TOKEN, "X-Pod": os.environ.get("RUNPOD_POD_ID", ""),
+                                         headers={"Authorization": "Bearer " + TOKEN, "X-Pod": GATE.get("pod") or os.environ.get("RUNPOD_POD_ID", ""),
                                                   "Content-Type": "application/json"})
             log("gate:", urllib.request.urlopen(req, timeout=60).status)
         except Exception as e: log("stop failed:", type(e).__name__, str(e)[:200])

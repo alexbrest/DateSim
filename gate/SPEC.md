@@ -63,3 +63,10 @@ config.json: `"gate": {"type": "gate", "label": "my card (gate)", "engines": {sa
 every 5 s until `ready` (up to 15 min; the page shows "starting"), then `POST /scripts` with `pod/*`. `http(engine...)`
 -> `/e/<engine port>/<path>`. remake/faces/render -> the agent routes above. status() -> the gate status + each engine's
 /health through the agent. `stop()` -> `POST /card/stop`; a "Stop the card" item in the page's card menu.
+
+## Safety net (2026-12-18)
+The first pod ran 47 hours: the agent's own stop request was refused with 401 because the gate had scaled to zero and a new
+instance held no pod token in memory, and X-Pod was empty (ssh sessions on a pod do not carry RUNPOD_POD_ID). Now the gate writes
+the pod id into gate.json, verifies a pod token by reading /root/dd/token over ssh for the named pod (or for every user's pod
+when none is named), and `POST /tick` stops any user pod whose agent reports idle longer than IDLE_MIN + 5 min. Cloud Scheduler
+job `datingsim-gate-tick` (europe-west1) calls /tick every 10 minutes.
